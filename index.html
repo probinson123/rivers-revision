@@ -65,7 +65,7 @@ footer p{max-width:44em;margin-bottom:8px}
 .clip small{display:block;font-size:15px;font-weight:600;color:var(--sun);min-height:1.6em;margin-top:6px}
 .goes{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
 .goes .btn{flex:1 1 260px}
-/* just videos, just songs, just flash cards */
+/* just videos, just songs */
 #topic .wide{max-width:1160px}
 .wide>p{max-width:40em}
 .wide h2{font-size:clamp(24px,4vw,30px);line-height:1.15;margin:32px 0 14px}
@@ -73,9 +73,6 @@ footer p{max-width:44em;margin-bottom:8px}
 .grid .clip{margin:0}
 .grid small:empty{display:none}
 .grid .clip .say{min-height:4.9em;font-size:17px}
-.wide .tiles a{flex:0 1 calc((100% - 32px)/3)}
-@media(max-width:900px){.wide .tiles a{flex-basis:calc((100% - 16px)/2)}}
-@media(max-width:640px){.wide .tiles a{flex-basis:100%}}
 .next{margin-top:40px;padding-top:24px;border-top:3px solid #ffffff40}
 .next .btn{width:100%;background:#fff}
 #topic p a{color:#fff;display:inline-block;padding:10px 0}
@@ -112,9 +109,9 @@ const mark=f=>{seen[f]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catc
 const left=t=>t.v.filter(v=>!seen[v[0]]).length;
 const sub=t=>{const n=t.v.length,l=left(t);return !n?'Song and flash cards':!l?'✓ Watched':n>1?(l<n?`${n-l} of ${n} videos watched`:`${n} short videos`):`Video, ${t.v[0][3]}`};
 
-// Menu: #topics is the start page, #videos, #songs and #cards each show everything of one kind.
-const LISTS={videos:['Videos',listVideos],songs:['Songs',listSongs],cards:['Flash cards',listCards]};
-const menu=cur=>'<div class="wrap">'+[['topics','Topics'],...Object.entries(LISTS).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${n}</a>`).join('')+'</div>';
+// Menu: #topics is the start page, #videos and #songs show everything of one kind, and Flash cards is its own page in cards/ with the same menu.
+const LISTS={videos:['Videos',listVideos],songs:['Songs',listSongs]};
+const menu=cur=>'<div class="wrap">'+[['#topics','Home'],['#videos','Videos'],['#songs','Songs'],['cards/','Flash cards']].map(([k,n])=>`<a href="${k}"${k==='#'+cur?' aria-current="page"':''}>${n}</a>`).join('')+'</div>';
 const go=(t,n)=>`<p><a href="#${t.id}">${n||'Go to this topic'}</a></p>`;
 function listVideos(){
   return '<p>All the lesson videos, in order. The words show under a video when you play it.</p>'+BANDS.map(([h,,a,b])=>{const v=T.slice(a,b).flatMap(t=>t.v.map(x=>[t,x]));
@@ -124,12 +121,6 @@ function listSongs(){
   const clip=(t,n,l)=>`<div class="clip"><h3>${n}</h3><p>${l}</p>${player(t.s[0],n)}<small id="n-${t.s[0]}" role="status"></small>${t.v.length?go(t):''}</div>`;
   return '<h2>Full songs</h2><div class="grid">'+T.filter(t=>t.s[2]).sort((a,b)=>a.v.length-b.v.length).map(t=>clip(t,t.s[2],t.s[3])).join('')
   +'</div><h2>Short clips from the Rivers song</h2><div class="grid">'+T.filter(t=>!t.s[2]).map(t=>clip(t,t.name,t.s[1]>60?'1 min':t.s[1]+' seconds')).join('')+'</div>';
-}
-function listCards(){
-  const tile=(h,n,img)=>`<a href="${CARDS+h}" target="_blank" rel="noopener"><img src="pic/${img}.jpg" alt="" loading="lazy"><div><b>${n}</b></div></a>`;
-  return `<p>Say your answer, then turn the card over. The cards open in a new tab.</p><div class="goes"><a class="btn" target="_blank" rel="noopener" href="${CARDS}all-topics">All Rivers topics mixed up</a></div><h2>Pick a topic</h2><div class="tiles">`
-  +T.filter(t=>t.v.length).map(t=>t.c.map(([h,n],i)=>tile(h,t.c.length>1?n.replace(' cards',''):t.name,i?t.v[0][0]:'tile-'+t.id)).join('')).join('')
-  +`</div><h2>Extra</h2><div class="goes"><a class="btn" target="_blank" rel="noopener" href="${CARDS}coasts">Coasts and weathering</a></div>`;
 }
 function list(k){$('view').className='wrap wide';$('view').innerHTML=`<h1 tabindex="-1">${LISTS[k][0]}</h1>`+LISTS[k][1]();document.querySelectorAll('#view video').forEach(wire)}
 function home(){
@@ -143,7 +134,7 @@ function topic(t){
   $('view').className='wrap';$('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
   +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
   +step('Listen',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers song (${secs>60?'1 min':secs+' seconds'}). Play it a few times to help you remember it.`}</p>${player(sf,st||'Rivers song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Listen to the whole Rivers song</a></p>':''}</div>`)
-  +step('Test yourself',`<p>Say your answer, then turn the card over. The cards open in a new tab.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" target="_blank" rel="noopener" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
+  +step('Test yourself',`<p>Say your answer, then turn the card over.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
   +`<div class="next"><a class="btn" href="#${nx?nx.id:'topics'}">${nx?'Next: '+nx.name:'Back to all topics'}</a></div>`;
   document.querySelectorAll('#view video').forEach(wire);
 }
@@ -167,6 +158,7 @@ function wire(v){
 }
 const ALIAS={transport:'erosion'};
 function route(){
+  if(location.hash==='#cards'){location.replace('cards/');return}
   document.querySelectorAll('#view video').forEach(v=>{v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src)});
   const h=location.hash.slice(1),l=Object.hasOwn(LISTS,h),t=T.find(t=>t.id===(ALIAS[h]||h));
   $('home').hidden=!!t||l;$('topic').hidden=!t&&!l;$('menu').innerHTML=menu('topics');$('menu2').innerHTML=menu(l?h:'');

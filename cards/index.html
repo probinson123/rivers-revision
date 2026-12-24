@@ -40,8 +40,8 @@ ol{list-style:none;margin:0;padding:0}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .warn{background:var(--sun);color:#12281b;padding:12px 16px;border-radius:12px;margin:14px 0}
 /* cards */
-#study,#pile{background:var(--deep);color:#fff;min-height:100%}
-#study .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding-top:10px;padding-bottom:16px}
+#study,#pile{background:var(--deep);color:#fff;min-height:calc(100% - 68px)}
+#study .wrap{min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px);display:flex;flex-direction:column;gap:14px;padding-top:10px;padding-bottom:16px}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .top button{padding-left:0}
 .top h2{font-size:18px;text-align:right}
@@ -80,7 +80,18 @@ ol{list-style:none;margin:0;padding:0}
 #pile h2{margin:10px 0 6px}#pile h3{font-size:18px;margin:26px 0 8px}
 #pile li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);color:var(--cardink);border-radius:12px;padding:10px 10px 10px 16px;margin-bottom:8px}
 #pile li button{background:#12281b14;font-size:15px;font-weight:600}
+/* menu: the same four links as the main page */
+.menu{position:relative;z-index:2;background:var(--deep);padding:10px 0}
+.menu .in{max-width:760px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.menu a{flex:1 1 auto;display:grid;place-items:center;min-height:48px;padding:6px 10px;border-radius:12px;color:#fff;font-weight:600;font-size:16px;text-decoration:none;box-shadow:inset 0 0 0 2px #ffffff59}
+.menu a:hover{background:#ffffff26}
+.menu a[aria-current]{background:var(--sun);color:#12281b;box-shadow:none}
+@media(max-width:350px){.menu a{font-size:14px;padding:6px}}
+body:has(#home:not([hidden])) .menu{position:sticky;top:0}
+@media(max-height:480px){body .menu{position:relative!important}}
+#lesson{display:grid;place-items:center;min-height:56px;padding:10px 18px;border-radius:12px;border:2px solid #fff;color:#fff;font-weight:600;text-align:center;text-decoration:none}
 </style></head><body>
+<nav class="menu" aria-label="Rivers site"><div class="in"><a href="../#topics">Home</a><a href="../#videos">Videos</a><a href="../#songs">Songs</a><a href="#topics" aria-current="page">Flash cards</a></div></nav>
 <main id="home">
 <header><s></s><div class="wrap"><h1 tabindex="-1">Rivers flash cards</h1>
 <p>Read the question and say your answer. Then turn the card over. Get a card right twice in a row and it moves to your done pile.</p></div>
@@ -91,12 +102,13 @@ ol{list-style:none;margin:0;padding:0}
 <div id="sure" hidden><p class="warn">Put every card back and clear all your progress?</p><div class="row"><button class="sun" id="resetYes">Yes, start again</button><button class="quiet" id="resetNo">No, keep my piles</button></div></div></div>
 </main>
 <main id="study" hidden><div class="wrap">
-<div class="top"><button id="back">‹ All topics</button><h2 id="name" tabindex="-1"></h2></div>
+<div class="top"><button id="back">‹ All cards</button><h2 id="name" tabindex="-1"></h2></div>
 <div id="card"><div id="qa" aria-live="polite"></div><figure id="fig" hidden><div id="svg" aria-hidden="true"></div><figcaption id="cap"></figcaption><div class="ctl"><button id="play"></button><button id="step">Next step</button></div></figure></div>
 <div class="talk"><p id="note" role="status"></p><button id="read" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15 9q2.5 3 0 6M17.5 6.5q5 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="readt">Read to me</span></button></div>
 <button class="sun" id="show">Show answer</button>
 <div class="two" id="mark"><button id="no">Try again</button><button class="sun" id="yes">Got it</button></div>
-<div class="two" id="end"><button id="again" class="quiet">Do these again</button><button id="next" class="sun">Pick a topic</button></div>
+<div class="two" id="end"><button id="again" class="quiet">Do these again</button><button id="next" class="sun">Pick more cards</button></div>
+<a id="lesson" hidden>Videos and song for this topic</a>
 <div class="piles"><div class="stack"><div id="sl"></div><span id="nl"></span></div><button class="stack d" id="toPile"><div id="sd"></div><span id="nd"></span></button></div>
 <div class="mini"><button id="now">Move to done now</button><button id="undo">Undo</button></div>
 </div></main>
@@ -155,7 +167,7 @@ function draw(msg){
     $('qa').innerHTML=!c?`<div class="q">All ${k} cards are in your done pile. Well done!</div>`
     :`<div class="q">${lines(c.q)}</div>`+(flipped?`<div class="a${c.a.length>60||c.a.split('\n').length>3?' long':''}">${lines(c.a)}</div>`:'');
   picture(flipped&&c&&typeof PICS!=='undefined'?PICS[c.id]:null);
-  $('show').hidden=!c||flipped;$('mark').hidden=!c||!flipped;$('end').hidden=!!c;$('now').hidden=!c;$('read').hidden=!c;$('undo').disabled=!last;
+  $('show').hidden=!c||flipped;$('mark').hidden=!c||!flipped;$('end').hidden=!!c;$('lesson').hidden=!!c||deck===ALL||deck.id==='coasts';$('lesson').href='../#'+deck.id;$('now').hidden=!c;$('read').hidden=!c;$('undo').disabled=!last;
   const st=n=>'<em></em>'.repeat(Math.min(7,Math.ceil(n/(k>16?16:k>8?3:2))));
   $('sl').innerHTML=st(k-done);$('sd').innerHTML=st(done);
   $('nl').textContent=`Still learning: ${k-done}`;$('nd').textContent=`Done pile: ${done}`;
