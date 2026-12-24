@@ -40,6 +40,15 @@ header p{font-size:clamp(18px,2.4vw,22px);font-weight:600;line-height:1.35;margi
 @media(max-width:640px){.tiles .one{display:block}.tiles .one img{height:auto}.tiles .one b{font-size:20px}}
 footer{background:var(--deep);color:#fff;padding:24px 0 40px;font-size:15px}
 footer p{max-width:44em;margin-bottom:8px}
+/* menu */
+.menu{position:sticky;top:0;z-index:2;background:var(--deep);padding:10px 0}
+.menu .wrap{display:flex;flex-wrap:wrap;gap:6px}
+#topic .menu .wrap{padding-top:0;padding-bottom:0;max-width:1160px}
+.menu a{flex:1 1 auto;display:grid;place-items:center;min-height:48px;padding:6px 10px;border-radius:12px;color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:inset 0 0 0 2px #ffffff59}
+@media(max-width:350px){.menu a{font-size:14px;padding:6px}}
+@media(max-height:480px){.menu{position:static}}
+.menu a:hover{background:#ffffff26}
+.menu a[aria-current]{background:var(--sun);color:#12281b;box-shadow:none}
 /* topic page */
 #topic{background:var(--deep);color:#fff;min-height:100vh}
 #topic .wrap{max-width:860px;padding-top:8px;padding-bottom:56px}
@@ -56,16 +65,28 @@ footer p{max-width:44em;margin-bottom:8px}
 .clip small{display:block;font-size:15px;font-weight:600;color:var(--sun);min-height:1.6em;margin-top:6px}
 .goes{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
 .goes .btn{flex:1 1 260px}
+/* just videos, just songs, just flash cards */
+#topic .wide{max-width:1160px}
+.wide>p{max-width:40em}
+.wide h2{font-size:clamp(24px,4vw,30px);line-height:1.15;margin:32px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 20px}
+.grid .clip{margin:0}
+.grid small:empty{display:none}
+.grid .clip .say{min-height:4.9em;font-size:17px}
+.wide .tiles a{flex:0 1 calc((100% - 32px)/3)}
+@media(max-width:900px){.wide .tiles a{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:640px){.wide .tiles a{flex-basis:100%}}
 .next{margin-top:40px;padding-top:24px;border-top:3px solid #ffffff40}
 .next .btn{width:100%;background:#fff}
 #topic p a{color:#fff;display:inline-block;padding:10px 0}
 </style></head><body>
 <main id="home">
-<header><img src="pic/hero.jpg" alt=""><div class="wrap"><h1 tabindex="-1">Rivers</h1><p>Pick a topic. Watch the video, sing the song, then try the flash cards.</p><a class="btn" id="go" href="#journey">Start here</a></div></header>
+<header><img src="pic/hero.jpg" alt=""><div class="wrap"><h1 tabindex="-1">Rivers</h1><p>Pick a topic. Watch the video, listen to the song, then try the flash cards.</p><a class="btn" id="go" href="#journey">Start here</a></div></header>
+<nav class="menu" id="menu" aria-label="Show"></nav>
 <div id="bands"></div>
 <footer><div class="wrap"><p>The page remembers which videos you have watched, on this device only. Nobody else can see it.</p><p>The pictures are simple sketches and are not to scale.</p></div></footer>
 </main>
-<main id="topic" hidden><div class="wrap" id="view"></div></main>
+<main id="topic" hidden><nav class="menu" id="menu2" aria-label="Show"></nav><div class="wrap" id="view"></div></main>
 <script src="captions.js"></script>
 <script>{
 // To add a lesson: put video/NN.mp4 and pic/NN.jpg beside this page, add its words to captions.js, then add it to a topic here.
@@ -91,6 +112,26 @@ const mark=f=>{seen[f]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catc
 const left=t=>t.v.filter(v=>!seen[v[0]]).length;
 const sub=t=>{const n=t.v.length,l=left(t);return !n?'Song and flash cards':!l?'✓ Watched':n>1?(l<n?`${n-l} of ${n} videos watched`:`${n} short videos`):`Video, ${t.v[0][3]}`};
 
+// Menu: #topics is the start page, #videos, #songs and #cards each show everything of one kind.
+const LISTS={videos:['Videos',listVideos],songs:['Songs',listSongs],cards:['Flash cards',listCards]};
+const menu=cur=>'<div class="wrap">'+[['topics','Topics'],...Object.entries(LISTS).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${n}</a>`).join('')+'</div>';
+const go=(t,n)=>`<p><a href="#${t.id}">${n||'Go to this topic'}</a></p>`;
+function listVideos(){
+  return '<p>All the lesson videos, in order. The words show under a video when you play it.</p>'+BANDS.map(([h,,a,b])=>{const v=T.slice(a,b).flatMap(t=>t.v.map(x=>[t,x]));
+    return v.length?`<h2>${h}</h2><div class="grid">${v.map(([t,[f,n,q,l]])=>`<div class="clip"><h3>${n}</h3><p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}" hidden></p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small>${go(t)}</div>`).join('')}</div>`:''}).join('');
+}
+function listSongs(){
+  const clip=(t,n,l)=>`<div class="clip"><h3>${n}</h3><p>${l}</p>${player(t.s[0],n)}<small id="n-${t.s[0]}" role="status"></small>${t.v.length?go(t):''}</div>`;
+  return '<h2>Full songs</h2><div class="grid">'+T.filter(t=>t.s[2]).sort((a,b)=>a.v.length-b.v.length).map(t=>clip(t,t.s[2],t.s[3])).join('')
+  +'</div><h2>Short clips from the Rivers song</h2><div class="grid">'+T.filter(t=>!t.s[2]).map(t=>clip(t,t.name,t.s[1]>60?'1 min':t.s[1]+' seconds')).join('')+'</div>';
+}
+function listCards(){
+  const tile=(h,n,img)=>`<a href="${CARDS+h}" target="_blank" rel="noopener"><img src="pic/${img}.jpg" alt="" loading="lazy"><div><b>${n}</b></div></a>`;
+  return `<p>Say your answer, then turn the card over. The cards open in a new tab.</p><div class="goes"><a class="btn" target="_blank" rel="noopener" href="${CARDS}all-topics">All Rivers topics mixed up</a></div><h2>Pick a topic</h2><div class="tiles">`
+  +T.filter(t=>t.v.length).map(t=>t.c.map(([h,n],i)=>tile(h,t.c.length>1?n.replace(' cards',''):t.name,i?t.v[0][0]:'tile-'+t.id)).join('')).join('')
+  +`</div><h2>Extra</h2><div class="goes"><a class="btn" target="_blank" rel="noopener" href="${CARDS}coasts">Coasts and weathering</a></div>`;
+}
+function list(k){$('view').className='wrap wide';$('view').innerHTML=`<h1 tabindex="-1">${LISTS[k][0]}</h1>`+LISTS[k][1]();document.querySelectorAll('#view video').forEach(wire)}
 function home(){
   $('bands').innerHTML=BANDS.map(([h,c,a,b])=>`<section class="band" style="background:var(--${c})"><div class="wrap"><h2>${h}</h2><div class="tiles">${T.slice(a,b).map(t=>`<a href="#${t.id}"${b-a===1?' class="one"':''}><img src="pic/tile-${t.id}.jpg" alt="" loading="lazy"><div><b>${t.name}</b><span>${sub(t)}</span></div></a>`).join('')}</div></div></section>`).join('');
   const any=Object.keys(seen).length,n=T.find(t=>left(t))||T[T.length-1];
@@ -99,9 +140,9 @@ function home(){
 const player=(f,label)=>`<video id="v-${f}" data-f="${f}" src="${url(f)}" poster="pic/${f}.jpg" controls playsinline preload="none" aria-label="${label}"></video>`;
 function topic(t){
   const i=T.indexOf(t),nx=T[i+1];let k=0;const [sf,secs,st,sl]=t.s,step=(h,b)=>`<section class="step"><h2><i>${++k}</i>${h}</h2>${b}</section>`;
-  $('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
+  $('view').className='wrap';$('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
   +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
-  +step('Sing',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers song (${secs>60?'1 min':secs+' seconds'}). Play it a few times and join in.`}</p>${player(sf,st||'Rivers song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Sing the whole Rivers song</a></p>':''}</div>`)
+  +step('Listen',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers song (${secs>60?'1 min':secs+' seconds'}). Play it a few times to help you remember it.`}</p>${player(sf,st||'Rivers song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Listen to the whole Rivers song</a></p>':''}</div>`)
   +step('Test yourself',`<p>Say your answer, then turn the card over. The cards open in a new tab.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" target="_blank" rel="noopener" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
   +`<div class="next"><a class="btn" href="#${nx?nx.id:'topics'}">${nx?'Next: '+nx.name:'Back to all topics'}</a></div>`;
   document.querySelectorAll('#view video').forEach(wire);
@@ -112,7 +153,7 @@ function wire(v){
     const tr=v.addTextTrack('captions','English','en');cues.forEach(c=>tr.addCue(new VTTCue(...c)));tr.mode='hidden';   // the player's own CC button works in full screen
     let was='';v.ontimeupdate=()=>{const c=cues.findLast?cues.findLast(c=>c[0]<=v.currentTime+.1):[...cues].reverse().find(c=>c[0]<=v.currentTime+.1);const s=c?c[2]:'';if(s!==was)say.textContent=was=s};
   }else if(say)say.hidden=true;
-  v.onplay=()=>document.querySelectorAll('#view video').forEach(o=>o!==v&&o.pause());
+  v.onplay=()=>{if(say&&cues.length)say.hidden=false;document.querySelectorAll('#view video').forEach(o=>o!==v&&o.pause())};
   v.onended=()=>{mark(f);if(say){note.textContent='✓ Watched'}};
   let tried=false;                 // if the browser can't stream the file, fetch all of it and play that
   v.onerror=async()=>{
@@ -127,8 +168,9 @@ function wire(v){
 const ALIAS={transport:'erosion'};
 function route(){
   document.querySelectorAll('#view video').forEach(v=>{v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src)});
-  const h=location.hash.slice(1),t=T.find(t=>t.id===(ALIAS[h]||h));
-  $('home').hidden=!!t;$('topic').hidden=!t;if(t)topic(t);else{$('view').innerHTML='';home()}
+  const h=location.hash.slice(1),l=Object.hasOwn(LISTS,h),t=T.find(t=>t.id===(ALIAS[h]||h));
+  $('home').hidden=!!t||l;$('topic').hidden=!t&&!l;$('menu').innerHTML=menu('topics');$('menu2').innerHTML=menu(l?h:'');
+  if(t)topic(t);else if(l)list(h);else{$('view').innerHTML='';home()}
   scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{route();document.querySelector('main:not([hidden]) h1').focus({preventScroll:true})});
