@@ -105,7 +105,7 @@ const T=[
 {id:'hydrographs',name:'Flood hydrographs',v:[['10','How to read a flood hydrograph','How can a graph show us that a river might flood?','4 min']],s:['sing-hydrographs',9],c:[['hydrographs','Flash cards']]},
 {id:'managing-floods',name:'Managing floods',v:[['11','Hard and soft engineering','How can people reduce the risk of flooding?','4 min']],s:['sing-managing-floods',27],c:[['managing-floods','Flash cards']]},
 {id:'banbury',name:'Banbury flood scheme',v:[['12','Why it needed protecting','What happened in Banbury, and why did something have to change?','3 min'],['13','What they built','How does the scheme protect Banbury from floods?','3½ min'],['14','Was it worth it?','What did the scheme mean for people, for money and for nature?','3½ min']],s:['song-banbury',0,'The Banbury song','3 min'],c:[['banbury','Flash cards']]},
-{id:'whole-unit',name:'The whole Rivers unit',v:[],s:['song-rivers',0,'The Rivers song','4 min'],c:[['all-topics','Flash cards on every topic']]}];
+{id:'whole-unit',name:'The whole Rivers unit',v:[],s:['song-rivers',0,'The Rivers Key Takeaways song','4 min'],c:[['all-topics','Flash cards on every topic']]}];
 const BANDS=[['How rivers shape the land','grass',0,5],['Case study: the River Tees','water',5,6],['Flooding','storm',6,9],['Case study: Banbury','sand',9,10],['Put it all together','grass',10,11]];
 const KEY='rivers-student-page-v1',$=i=>document.getElementById(i),url=f=>`video/${f}.mp4`;
 let seen={};try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -124,7 +124,7 @@ function listVideos(){
 function listSongs(){
   const clip=(t,n,l)=>`<div class="clip"><h3>${n}</h3><p>${l}</p>${player(t.s[0],n)}<small id="n-${t.s[0]}" role="status"></small>${t.v.length?go(t):''}</div>`;
   return '<h2>Full songs</h2><div class="grid">'+T.filter(t=>t.s[2]).sort((a,b)=>a.v.length-b.v.length).map(t=>clip(t,t.s[2],t.s[3])).join('')
-  +'</div><h2>Short clips from the Rivers song</h2><div class="grid">'+T.filter(t=>!t.s[2]).map(t=>clip(t,t.name,t.s[1]>60?'1 min':t.s[1]+' seconds')).join('')+'</div>';
+  +'</div><h2>Short clips from the Rivers Key Takeaways song</h2><div class="grid">'+T.filter(t=>!t.s[2]).map(t=>clip(t,t.name,t.s[1]>60?'1 min':t.s[1]+' seconds')).join('')+'</div>';
 }
 function list(k){$('view').className='wrap wide';$('view').innerHTML=`<h1 tabindex="-1">${LISTS[k][0]}</h1>`+LISTS[k][1]();document.querySelectorAll('#view video').forEach(wire)}
 function home(){
@@ -137,7 +137,7 @@ function topic(t){
   const i=T.indexOf(t),nx=T[i+1];let k=0;const [sf,secs,st,sl]=t.s,step=(h,b)=>`<section class="step"><h2><i>${++k}</i>${h}</h2>${b}</section>`;
   $('view').className='wrap';$('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
   +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
-  +step('Listen',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers song (${secs>60?'1 min':secs+' seconds'}). Play it a few times to help you remember it.`}</p>${player(sf,st||'Rivers song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Listen to the whole Rivers song</a></p>':''}</div>`)
+  +step('Listen',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers Key Takeaways song (${secs>60?'1 min':secs+' seconds'}). Play it a few times to help you remember it.`}</p>${player(sf,st||'Rivers Key Takeaways song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Listen to the whole Rivers Key Takeaways song</a></p>':''}</div>`)
   +step('Test yourself',`<p>Say your answer, then turn the card over.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
   +`<div class="next"><a class="btn" href="#${nx?nx.id:'topics'}">${nx?'Next: '+nx.name:'Back to all topics'}</a></div>`;
   document.querySelectorAll('#view video').forEach(wire);
