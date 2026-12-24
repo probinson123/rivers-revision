@@ -76,6 +76,12 @@ footer p{max-width:44em;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 20px}
 .grid .clip{margin:0}
 .grid small:empty{display:none}
+/* every clip in a row shares the same lines: title, question, video, words, tick, link */
+@supports(grid-template-rows:subgrid){
+.grid{row-gap:0}
+.grid .clip{display:grid;grid-template-rows:subgrid;grid-row:span 6;align-content:start;padding-bottom:28px}
+.grid .clip>h3{grid-row:1}.grid .clip>h3+p{grid-row:2}.grid .clip>video{grid-row:3}.grid .clip>.say{grid-row:4}.grid .clip>small{grid-row:5}.grid .clip>p:last-child{grid-row:6}
+}
 .grid .clip .say{min-height:4.9em;font-size:17px}
 .next{margin-top:40px;padding-top:24px;border-top:3px solid #ffffff40}
 .next .btn{width:100%;background:#fff}
@@ -119,7 +125,7 @@ const menu=cur=>'<div class="wrap">'+[['#topics','Home'],['#videos','Videos'],['
 const go=(t,n)=>`<p><a href="#${t.id}">${n||'Go to this topic'}</a></p>`;
 function listVideos(){
   return '<p>All the lesson videos, in order. The words show under a video when you play it.</p>'+BANDS.map(([h,,a,b])=>{const v=T.slice(a,b).flatMap(t=>t.v.map(x=>[t,x]));
-    return v.length?`<h2>${h}</h2><div class="grid">${v.map(([t,[f,n,q,l]])=>`<div class="clip"><h3>${n}</h3><p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}" hidden></p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small>${go(t)}</div>`).join('')}</div>`:''}).join('');
+    return v.length?`<h2>${h}</h2><div class="grid">${v.map(([t,[f,n,q,l]])=>`<div class="clip"><h3>${n}</h3><p>${q} (${l.replace(' ','&nbsp;')})</p>${player(f,n)}<p class="say" id="say-${f}" hidden></p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small>${go(t)}</div>`).join('')}</div>`:''}).join('');
 }
 function listSongs(){
   const clip=(t,n,l)=>`<div class="clip"><h3>${n}</h3><p>${l}</p>${player(t.s[0],n)}<small id="n-${t.s[0]}" role="status"></small>${t.v.length?go(t):''}</div>`;
@@ -136,7 +142,7 @@ const player=(f,label)=>`<video id="v-${f}" data-f="${f}" src="${url(f)}" poster
 function topic(t){
   const i=T.indexOf(t),nx=T[i+1];let k=0;const [sf,secs,st,sl]=t.s,step=(h,b)=>`<section class="step"><h2><i>${++k}</i>${h}</h2>${b}</section>`;
   $('view').className='wrap';$('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
-  +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
+  +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l.replace(' ','&nbsp;')})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
   +step('Listen',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers Key Takeaways song (${secs>60?'1 min':secs+' seconds'}). Play it a few times to help you remember it.`}</p>${player(sf,st||'Rivers Key Takeaways song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Listen to the whole Rivers Key Takeaways song</a></p>':''}</div>`)
   +step('Test yourself',`<p>Say your answer, then turn the card over.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
   +`<div class="next"><a class="btn" href="#${nx?nx.id:'topics'}">${nx?'Next: '+nx.name:'Back to all topics'}</a></div>`;
