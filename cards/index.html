@@ -12,7 +12,6 @@
 :root{color-scheme:light dark;--land:light-dark(#d3e6a6,#14271a);--hill:light-dark(#a9cc6b,#1f3d27);--hill2:light-dark(#86b352,#2a5133);--sky:light-dark(#bfe6f5,#0b1a2b);--ink:light-dark(#12281b,#eef6e6);--river:light-dark(#1272a8,#2b8fc7);--deep:light-dark(#0f5f8e,#0a3550);--card:light-dark(#fff,#f7f8f2);--cardink:#12281b;--sun:#ffd23f;--line:light-dark(#12281b33,#eef6e633)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
 body{margin:0;background:var(--land);color:var(--ink);font:17px/1.5 Lexend,Verdana,Arial,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:none}
@@ -43,8 +42,12 @@ ol{list-style:none;margin:0;padding:0}
 .foot p{font-size:15px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .warn{background:var(--sun);color:#12281b;padding:12px 16px;border-radius:12px;margin:14px 0}
+#toPrint{margin-top:14px}
+#print{background:var(--card);color:var(--cardink);border-radius:16px;padding:20px 18px;margin-bottom:24px;scroll-margin-top:80px}
+#print p{margin:8px 0;font-size:17px}#print ul{margin:0 0 16px;padding-left:22px}#print li{margin:4px 0}
+#print a{display:grid;place-items:center;min-height:56px;padding:10px 18px;border-radius:12px;text-align:center;text-decoration:none}
 /* cards */
-#study,#pile{background:var(--deep);color:#fff;min-height:calc(100% - 68px)}
+#study,#pile{background:var(--deep);color:#fff;min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px)}
 #study .wrap{min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px);display:flex;flex-direction:column;gap:14px;padding-top:10px;padding-bottom:16px}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .top button{padding-left:0}
@@ -98,10 +101,13 @@ body:has(#home:not([hidden])) .menu{position:sticky;top:0}
 <nav class="menu" aria-label="Rivers site"><div class="in"><a href="../#topics">Home</a><a href="../#videos">Videos</a><a href="../#songs">Songs</a><a href="#topics" aria-current="page">Flash cards</a></div></nav>
 <main id="home">
 <header><s></s><div class="wrap"><h1 tabindex="-1">Rivers flash cards</h1>
-<p>Read the question and say your answer. Then turn the card over. Get a card right twice in a row and it moves to your done pile.</p></div>
+<p>Read the question and say your answer. Then turn the card over. Get a card right twice in a row and it moves to your done pile.</p><button class="quiet" id="toPrint">Print paper cards</button></div>
 <svg viewBox="0 0 800 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 Q120 20 250 96 T520 84 T800 60 V180 H0Z" fill="var(--hill)"/><path d="M0 150 Q180 60 330 140 T640 118 T800 130 V180 H0Z" fill="var(--hill2)"/><path d="M-10 170 Q200 110 420 160 T810 150 V180 H-10Z" fill="var(--land)"/></svg></header>
 <div class="wrap"><p class="warn" id="nosave" hidden>This browser can't save your piles. They will be lost when you close this page.</p><ol id="stops"></ol></div>
-<div class="wrap foot"><p>Your piles are saved in this browser, on this device only. Nobody else can see them. The pictures are simple sketches and are not to scale.</p>
+<div class="wrap foot"><section id="print"><h2 tabindex="-1">Print paper cards</h2>
+<p>The same 120 cards on A4 paper, with the answers on the back.</p>
+<ul><li>Print on both sides and choose “flip on long edge”.</li><li>Set the size to “Actual size” or 100%.</li><li>To print one topic, use the list of pages on page 2.</li><li>If your printer only prints on one side, page 1 shows you what to do.</li></ul>
+<a class="sun" href="rivers-flash-cards-to-print.pdf" target="_blank" rel="noopener">Open the cards to print (PDF, 32 pages)</a></section><p>Your piles are saved in this browser, on this device only. Nobody else can see them. The pictures are simple sketches and are not to scale.</p>
 <div class="row"><button class="quiet" id="seeAll">See my done pile</button><button class="quiet" id="reset">Start again</button></div>
 <div id="sure" hidden><p class="warn">Put every card back and clear all your progress?</p><div class="row"><button class="sun" id="resetYes">Yes, start again</button><button class="quiet" id="resetNo">No, keep my piles</button></div></div></div>
 </main>
@@ -215,6 +221,7 @@ function route(){
 const go=h=>{location.hash=h};
 addEventListener('hashchange',()=>{route();document.querySelector('main:not([hidden]) [tabindex]')?.focus({preventScroll:true})});
 $('stops').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+$('toPrint').onclick=()=>{$('print').scrollIntoView();document.querySelector('#print h2').focus({preventScroll:true})};
 $('back').onclick=$('next').onclick=()=>go('topics');
 $('card').onclick=e=>{if(!e.target.closest('.ctl'))flip()};$('show').onclick=flip;$('play').onclick=()=>run(!playing);$('step').onclick=next;$('read').onclick=readOut;
 addEventListener('pagehide',hush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
