@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Rivers revision</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#12281b,#f1f7ea);--grass:light-dark(#c9e29a,#16301d);--water:light-dark(#a9dcf5,#0b3550);--storm:light-dark(#cdd6e2,#26303f);--sand:light-dark(#f6dfa6,#3b3117);--deep:light-dark(#0f5f8e,#0a3550);--card:#fff;--cardink:#12281b;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--grass);color:var(--ink);font:17px/1.5 Lexend,Verdana,Arial,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+img,video{display:block;width:100%}
+button{font:inherit;cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #12281b}
+h1:focus{outline:none;box-shadow:none}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 24px;border-radius:14px;background:var(--sun);color:#12281b;font-weight:700;font-size:19px;line-height:1.25;text-decoration:none;text-align:center;box-shadow:0 4px 0 #0004}
+.btn:hover{background:#ffdf73}
+/* start page */
+header{position:relative;background:#5bb8f0;color:#0d2338;overflow:hidden}
+header img{height:clamp(400px,56vw,600px);object-fit:cover;object-position:68% 100%}
+header .wrap{position:absolute;inset:0;padding-top:clamp(20px,4vw,48px)}
+h1{font-size:clamp(44px,8vw,76px);line-height:1;font-weight:800}
+header p{font-size:clamp(18px,2.4vw,22px);font-weight:600;line-height:1.35;margin:10px 0 16px;max-width:19em}
+.band{padding:30px 0 38px}
+.band h2{font-size:clamp(26px,4vw,34px);line-height:1.15;margin-bottom:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:16px}
+.tiles a{flex:1 1 300px}
+.tiles a{display:block;background:var(--card);color:var(--cardink);border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 4px 0 #0003}
+.tiles a:hover b{text-decoration:underline;text-underline-offset:4px}
+.tiles img{aspect-ratio:12/5;object-fit:cover}
+.tiles div{padding:12px 16px 14px}
+.tiles b{display:block;font-size:20px;line-height:1.25}
+.tiles span{font-size:15px}
+.tiles .one{display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+.tiles .one img{height:100%}
+.tiles .one b{font-size:clamp(20px,3.4vw,30px)}
+@media(max-width:640px){.tiles .one{display:block}.tiles .one img{height:auto}.tiles .one b{font-size:20px}}
+footer{background:var(--deep);color:#fff;padding:24px 0 40px;font-size:15px}
+footer p{max-width:44em;margin-bottom:8px}
+/* topic page */
+#topic{background:var(--deep);color:#fff;min-height:100vh}
+#topic .wrap{max-width:860px;padding-top:8px;padding-bottom:56px}
+.back{display:inline-flex;align-items:center;min-height:48px;color:#fff;font-weight:600}
+#topic h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:6px 0 4px}
+.step{margin-top:32px}
+.step>h2{display:flex;align-items:center;gap:12px;font-size:28px;line-height:1.15;margin-bottom:12px}
+.step>h2 i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sun);color:#12281b;font-style:normal;font-weight:800;font-size:22px}
+.clip+.clip{margin-top:28px}
+.clip h3{font-size:20px;line-height:1.3}
+.clip p{margin:2px 0 10px}
+.clip video{aspect-ratio:16/9;background:#06202f;border-radius:14px}
+.say{min-height:3.9em;padding:10px 14px;margin:8px 0 0!important;border-radius:12px;background:#06202f;font-size:19px;line-height:1.45;text-align:center;display:grid;place-items:center}
+.clip small{display:block;font-size:15px;font-weight:600;color:var(--sun);min-height:1.6em;margin-top:6px}
+.goes{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.goes .btn{flex:1 1 260px}
+.next{margin-top:40px;padding-top:24px;border-top:3px solid #ffffff40}
+.next .btn{width:100%;background:#fff}
+#topic p a{color:#fff;display:inline-block;padding:10px 0}
+</style></head><body>
+<main id="home">
+<header><img src="pic/hero.jpg" alt=""><div class="wrap"><h1 tabindex="-1">Rivers</h1><p>Pick a topic. Watch the video, sing the song, then try the flash cards.</p><a class="btn" id="go" href="#journey">Start here</a></div></header>
+<div id="bands"></div>
+<footer><div class="wrap"><p>The page remembers which videos you have watched, on this device only. Nobody else can see it.</p><p>The pictures are simple sketches and are not to scale.</p></div></footer>
+</main>
+<main id="topic" hidden><div class="wrap" id="view"></div></main>
+<script src="captions.js"></script>
+<script>{
+// To add a lesson: put video/NN.mp4 and pic/NN.jpg beside this page, add its words to captions.js, then add it to a topic here.
+// v = lesson videos [file, title, question, length]. s = song [file, title, length]. c = flash card topics [link, button].
+// Keep topic ids and file names the same, or students lose their ticks and saved links.
+const CARDS='cards/#';
+const T=[
+{id:'journey',name:"A river's journey",v:[['01',"A river's journey from source to mouth",'How does a river change as it flows to the sea?','4 min']],s:['sing-journey',18],c:[['journey','Flash cards']]},
+{id:'erosion',name:'Erosion, transport and deposition',v:[['02','Erosion, transportation and deposition','What work does a river do?','4½ min']],s:['sing-erosion',69],c:[['erosion','Erosion cards'],['transport','Transport and deposition cards']]},
+{id:'waterfalls',name:'Waterfalls, gorges and spurs',v:[['03','Waterfalls, gorges and interlocking spurs','How do waterfalls and gorges form?','4½ min']],s:['sing-waterfalls',19],c:[['waterfalls','Flash cards']]},
+{id:'meanders',name:'Meanders and oxbow lakes',v:[['04','Meanders and oxbow lakes','How can a bend in a river turn into a lake?','4 min']],s:['sing-meanders',18],c:[['meanders','Flash cards']]},
+{id:'floodplains',name:'Floodplains, levees and estuaries',v:[['05','Floodplains, levees and estuaries','What does a river build when it floods, and when it meets the sea?','4 min']],s:['sing-floodplains',18],c:[['floodplains','Flash cards']]},
+{id:'tees',name:'The River Tees',v:[['06','The journey to the sea','Where does the River Tees go, and what does it pass on the way?','3½ min'],['07','High Force','Why is there a big waterfall on the River Tees?','4 min'],['08','Meanders to the sea','What landforms does the Tees make on its way to the sea?','4 min']],s:['song-tees',0,'The River Tees song','3 min'],c:[['tees','Flash cards']]},
+{id:'flooding',name:'Why rivers flood',v:[['09','Why rivers flood','What makes a river more likely to flood?','4 min']],s:['sing-flooding',9],c:[['flooding','Flash cards']]},
+{id:'hydrographs',name:'Flood hydrographs',v:[['10','How to read a flood hydrograph','How can a graph show us that a river might flood?','4 min']],s:['sing-hydrographs',9],c:[['hydrographs','Flash cards']]},
+{id:'managing-floods',name:'Managing floods',v:[['11','Hard and soft engineering','How can people reduce the risk of flooding?','4 min']],s:['sing-managing-floods',27],c:[['managing-floods','Flash cards']]},
+{id:'banbury',name:'Banbury flood scheme',v:[['12','Why it needed protecting','What happened in Banbury, and why did something have to change?','3 min'],['13','What they built','How does the scheme protect Banbury from floods?','3½ min'],['14','Was it worth it?','What did the scheme mean for people, for money and for nature?','3½ min']],s:['song-banbury',0,'The Banbury song','3 min'],c:[['banbury','Flash cards']]},
+{id:'whole-unit',name:'The whole Rivers unit',v:[],s:['song-rivers',0,'The Rivers song','4 min'],c:[['all-topics','Flash cards on every topic']]}];
+const BANDS=[['How rivers shape the land','grass',0,5],['Case study: the River Tees','water',5,6],['Flooding','storm',6,9],['Case study: Banbury','sand',9,10],['Put it all together','grass',10,11]];
+const KEY='rivers-student-page-v1',$=i=>document.getElementById(i),url=f=>`video/${f}.mp4`;
+let seen={};try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const mark=f=>{seen[f]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}};
+const left=t=>t.v.filter(v=>!seen[v[0]]).length;
+const sub=t=>{const n=t.v.length,l=left(t);return !n?'Song and flash cards':!l?'✓ Watched':n>1?(l<n?`${n-l} of ${n} videos watched`:`${n} short videos`):`Video, ${t.v[0][3]}`};
+
+function home(){
+  $('bands').innerHTML=BANDS.map(([h,c,a,b])=>`<section class="band" style="background:var(--${c})"><div class="wrap"><h2>${h}</h2><div class="tiles">${T.slice(a,b).map(t=>`<a href="#${t.id}"${b-a===1?' class="one"':''}><img src="pic/tile-${t.id}.jpg" alt="" loading="lazy"><div><b>${t.name}</b><span>${sub(t)}</span></div></a>`).join('')}</div></div></section>`).join('');
+  const any=Object.keys(seen).length,n=T.find(t=>left(t))||T[T.length-1];
+  $('go').href='#'+n.id;$('go').textContent=any?'Carry on: '+n.name:'Start here';
+}
+const player=(f,label)=>`<video id="v-${f}" data-f="${f}" src="${url(f)}" poster="pic/${f}.jpg" controls playsinline preload="none" aria-label="${label}"></video>`;
+function topic(t){
+  const i=T.indexOf(t),nx=T[i+1];let k=0;const [sf,secs,st,sl]=t.s,step=(h,b)=>`<section class="step"><h2><i>${++k}</i>${h}</h2>${b}</section>`;
+  $('view').innerHTML=`<a class="back" href="#topics">‹ All topics</a><h1 tabindex="-1">${t.name}</h1>`
+  +(t.v.length?step('Watch',t.v.map(([f,n,q,l])=>`<div class="clip">${t.v.length>1?`<h3>${n}</h3>`:''}<p>${q} (${l})</p>${player(f,n)}<p class="say" id="say-${f}">Press play. The words will show here.</p><small id="n-${f}" role="status">${seen[f]?'✓ Watched':''}</small></div>`).join('')):'')
+  +step('Sing',`<div class="clip"><p>${st?`${st} (${sl})`:`Your part of the Rivers song (${secs>60?'1 min':secs+' seconds'}). Play it a few times and join in.`}</p>${player(sf,st||'Rivers song, '+t.name)}<small id="n-${sf}" role="status"></small>${secs?'<p><a href="#whole-unit">Sing the whole Rivers song</a></p>':''}</div>`)
+  +step('Test yourself',`<p>Say your answer, then turn the card over. The cards open in a new tab.</p><div class="goes">${t.c.map(([h,n])=>`<a class="btn" target="_blank" rel="noopener" href="${CARDS+h}">${n}</a>`).join('')}</div>`)
+  +`<div class="next"><a class="btn" href="#${nx?nx.id:'topics'}">${nx?'Next: '+nx.name:'Back to all topics'}</a></div>`;
+  document.querySelectorAll('#view video').forEach(wire);
+}
+function wire(v){
+  const f=v.dataset.f,say=$('say-'+f),note=$('n-'+f),cues=typeof CAPS!=='undefined'&&CAPS[f]||[];
+  if(say&&cues.length){
+    const tr=v.addTextTrack('captions','English','en');cues.forEach(c=>tr.addCue(new VTTCue(...c)));tr.mode='hidden';   // the player's own CC button works in full screen
+    let was='';v.ontimeupdate=()=>{const c=cues.findLast?cues.findLast(c=>c[0]<=v.currentTime+.1):[...cues].reverse().find(c=>c[0]<=v.currentTime+.1);const s=c?c[2]:'';if(s!==was)say.textContent=was=s};
+  }else if(say)say.hidden=true;
+  v.onplay=()=>document.querySelectorAll('#view video').forEach(o=>o!==v&&o.pause());
+  v.onended=()=>{mark(f);if(say){note.textContent='✓ Watched'}};
+  let tried=false;                 // if the browser can't stream the file, fetch all of it and play that
+  v.onerror=async()=>{
+    if(tried){note.textContent='This video will not play here. Try another browser, or ask your teacher.';return}
+    tried=true;
+    try{const r=await fetch(url(f));if(!r.ok)throw 0;const rd=r.body.getReader(),a=[];let n=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;note.textContent=`Loading the video: ${(n/1e6).toFixed(1)} MB so far`}
+      if(!v.isConnected)return;v.src=URL.createObjectURL(new Blob(a,{type:'video/mp4'}));note.textContent='Ready. Press play.'}
+    catch(e){v.onerror()}
+  };
+}
+const ALIAS={transport:'erosion'};
+function route(){
+  document.querySelectorAll('#view video').forEach(v=>{v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src)});
+  const h=location.hash.slice(1),t=T.find(t=>t.id===(ALIAS[h]||h));
+  $('home').hidden=!!t;$('topic').hidden=!t;if(t)topic(t);else{$('view').innerHTML='';home()}
+  scrollTo(0,0);
+}
+addEventListener('hashchange',()=>{route();document.querySelector('main:not([hidden]) h1').focus({preventScroll:true})});
+route();
+}</script></body></html>
